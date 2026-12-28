@@ -1,0 +1,119 @@
+move:
+  name: Move camera (relative)
+  description: Turn the Matter PTZ camera by a relative angle in degrees (with automatic retry if the motor is busy).
+  fields:
+    entry_id:
+      name: Config entry ID
+      description: Optional when only one camera is configured.
+      selector:
+        text:
+    pan:
+      name: Pan delta
+      selector:
+        number:
+          min: -180
+          max: 180
+          unit_of_measurement: "°"
+    tilt:
+      name: Tilt delta
+      selector:
+        number:
+          min: -90
+          max: 90
+          unit_of_measurement: "°"
+    zoom:
+      name: Zoom delta
+      selector:
+        number:
+          min: -100
+          max: 100
+
+go_to:
+  name: Go to position (absolute)
+  description: Move the camera to an absolute pan/tilt/zoom position validated against the camera's Matter bounds.
+  fields:
+    entry_id:
+      name: Config entry ID
+      selector:
+        text:
+    pan:
+      name: Pan
+      selector:
+        number:
+          min: -180
+          max: 180
+          unit_of_measurement: "°"
+    tilt:
+      name: Tilt
+      selector:
+        number:
+          min: -90
+          max: 90
+          unit_of_measurement: "°"
+    zoom:
+      name: Zoom
+      selector:
+        number:
+          min: 1
+          max: 100
+
+get_position:
+  name: Get position
+  description: Read the current pan, tilt, and zoom directly from the camera.
+  fields:
+    entry_id:
+      name: Config entry ID
+      selector:
+        text:
+
+move_to_preset:
+  name: Move to preset
+  description: Move the camera to a saved Matter MPTZ preset by ID.
+  fields:
+    entry_id:
+      name: Config entry ID
+      selector:
+        text:
+    preset_id:
+      name: Preset ID
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 255
+
+save_preset:
+  name: Save preset
+  description: Save the current camera angle as a Matter MPTZ preset.
+  fields:
+    entry_id:
+      name: Config entry ID
+      selector:
+        text:
+    name:
+      name: Preset name
+      required: true
+      selector:
+        text:
+    preset_id:
+      name: Preset ID (optional)
+      selector:
+        number:
+          min: 1
+          max: 255
+
+remove_preset:
+  name: Remove preset
+  description: Delete a saved Matter MPTZ preset by ID.
+  fields:
+    entry_id:
+      name: Config entry ID
+      selector:
+        text:
+    preset_id:
+      name: Preset ID
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 255

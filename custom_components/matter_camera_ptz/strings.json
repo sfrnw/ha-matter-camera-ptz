@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Select Matter PTZ Camera",
+        "description": "Choose a Matter 1.5 camera discovered from your Home Assistant Matter Server.",
+        "data": {
+          "camera": "Camera"
+        }
+      },
+      "manual": {
+        "title": "Manual Matter Camera Setup",
+        "description": "Enter the Matter node ID and endpoint ID of your camera.",
+        "data": {
+          "node_id": "Matter Node ID",
+          "endpoint_id": "Endpoint ID",
+          "name": "Camera name"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the Matter Server WebSocket.",
+      "camera_not_found": "Selected camera is no longer available."
+    },
+    "abort": {
+      "already_configured": "This Matter camera endpoint is already configured.",
+      "matter_not_configured": "The official Home Assistant Matter integration must be set up first."
+    }
+  }
+}

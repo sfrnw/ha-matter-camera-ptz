@@ -1,0 +1,12 @@
+{
+  "domain": "matter_camera_ptz",
+  "name": "Matter Camera PTZ & Privacy",
+  "after_dependencies": ["matter"],
+  "codeowners": ["@sfrnw"],
+  "config_flow": true,
+  "documentation": "https://github.com/sfrnw/ha-matter-camera-ptz",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/sfrnw/ha-matter-camera-ptz/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
