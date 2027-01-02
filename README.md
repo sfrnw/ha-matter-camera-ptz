@@ -2,7 +2,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Local **Pan / Tilt / Zoom, Presets, and Privacy Mode** control for **Matter 1.5** cameras (tested on **Aqara Camera Hub G350**) in Home Assistant — bridging the gap until Home Assistant Core adds native Matter PTZ and Privacy entities (see [home-assistant/architecture#1440](https://github.com/home-assistant/architecture/discussions/1440) and [#1443](https://github.com/home-assistant/architecture/discussions/1443)).
+Local **Pan / Tilt / Zoom, Presets, and Privacy Mode** control for **Matter 1.5** cameras (tested live on **Aqara Camera Hub G350**) in Home Assistant — bridging the gap until Home Assistant Core adds native Matter PTZ support (see [home-assistant/architecture#1443](https://github.com/home-assistant/architecture/discussions/1443)).
+
+> **Note on Privacy Mode:** Native Matter camera privacy switches were merged into Home Assistant Core in [home-assistant/core#200215](https://github.com/home-assistant/core/pull/200215) (expected in Home Assistant 2027.1). Once you upgrade to a release that includes built-in privacy switches, you can switch to those and continue using this integration for PTZ and presets.
 
 ## Features
 

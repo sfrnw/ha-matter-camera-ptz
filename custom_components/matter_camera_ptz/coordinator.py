@@ -1,13 +1,17 @@
 """DataUpdateCoordinator for a Matter 1.5 PTZ & Privacy camera."""
 from __future__ import annotations
 
-from datetime import timedelta
+from collections.abc import Callable
+from datetime import datetime, timedelta
 import logging
 from typing import Any
+
+from aiohttp import ClientError
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
@@ -15,6 +19,7 @@ from .const import (
     ATTR_SOFT_RECORDING_PRIVACY,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    POSITION_SETTLE_DELAY,
 )
 from .matter_client import (
     CameraState,
@@ -27,6 +32,8 @@ from .matter_client import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+CONNECTION_ERRORS = (MatterCameraError, ClientError, TimeoutError, OSError)
 
 
 def get_matter_server_url(hass: HomeAssistant) -> str:
@@ -51,6 +58,7 @@ class MatterCameraCoordinator(DataUpdateCoordinator[CameraState]):
         self.node_id = node_id
         self.endpoint_id = endpoint_id
         self.camera_name = name
+        self._cancel_settle: Callable[[], None] | None = None
 
     @property
     def device_id_key(self) -> str:
@@ -61,8 +69,24 @@ class MatterCameraCoordinator(DataUpdateCoordinator[CameraState]):
             url = get_matter_server_url(self.hass)
             session = async_get_clientsession(self.hass)
             return await read_camera_state(session, url, self.node_id, self.endpoint_id)
-        except (HomeAssistantError, MatterCameraError, TimeoutError, OSError) as err:
+        except (HomeAssistantError, *CONNECTION_ERRORS) as err:
             raise UpdateFailed(f"Failed to read Matter camera state: {err}") from err
+
+    def _schedule_settled_refresh(self) -> None:
+        """Refresh once the camera has stopped and reports where it is now."""
+        self.cancel_settled_refresh()
+
+        async def _refresh(_now: datetime) -> None:
+            self._cancel_settle = None
+            await self.async_refresh()
+
+        self._cancel_settle = async_call_later(self.hass, POSITION_SETTLE_DELAY, _refresh)
+
+    def cancel_settled_refresh(self) -> None:
+        """Drop a pending refresh, for example when the entry is unloaded."""
+        if self._cancel_settle:
+            self._cancel_settle()
+            self._cancel_settle = None
 
     async def async_send_ptz(self, command_name: str, payload: dict[str, Any]) -> Any:
         try:
@@ -71,9 +95,9 @@ class MatterCameraCoordinator(DataUpdateCoordinator[CameraState]):
             result = await send_ptz_command(
                 session, url, self.node_id, self.endpoint_id, command_name, payload
             )
-            await self.async_request_refresh()
+            self._schedule_settled_refresh()
             return result
-        except MatterCameraError as err:
+        except CONNECTION_ERRORS as err:
             raise HomeAssistantError(f"Camera rejected {command_name}: {err}") from err
 
     async def async_get_position(self) -> dict[str, int | None]:
@@ -81,7 +105,7 @@ class MatterCameraCoordinator(DataUpdateCoordinator[CameraState]):
             url = get_matter_server_url(self.hass)
             session = async_get_clientsession(self.hass)
             return await read_position(session, url, self.node_id, self.endpoint_id)
-        except MatterCameraError as err:
+        except CONNECTION_ERRORS as err:
             raise HomeAssistantError(f"Failed to read camera position: {err}") from err
 
     async def async_set_privacy(self, enabled: bool, *, recording: bool = True, livestream: bool = True) -> None:
@@ -98,7 +122,7 @@ class MatterCameraCoordinator(DataUpdateCoordinator[CameraState]):
                 livestream=livestream,
             )
             await self.async_request_refresh()
-        except MatterCameraError as err:
+        except CONNECTION_ERRORS as err:
             raise HomeAssistantError(f"Camera refused privacy change: {err}") from err
 
     async def async_set_single_privacy(self, kind: str, enabled: bool) -> None:
@@ -108,5 +132,5 @@ class MatterCameraCoordinator(DataUpdateCoordinator[CameraState]):
             session = async_get_clientsession(self.hass)
             await write_privacy_attribute(session, url, self.node_id, self.endpoint_id, attr_id, enabled)
             await self.async_request_refresh()
-        except MatterCameraError as err:
+        except CONNECTION_ERRORS as err:
             raise HomeAssistantError(f"Camera refused {kind} privacy change: {err}") from err

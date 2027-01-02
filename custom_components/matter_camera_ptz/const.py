@@ -39,5 +39,8 @@ FEATURE_MZOOM = 8
 FEATURE_MPRESETS = 16
 
 DEFAULT_SCAN_INTERVAL = 30
-DEFAULT_RETRY_ATTEMPTS = 3
+# A full turn takes several seconds and the camera answers Busy until it ends.
+DEFAULT_RETRY_ATTEMPTS = 10
 DEFAULT_RETRY_DELAY = 1.5
+# The camera reports its new position only 3-4 seconds after the motor stops.
+POSITION_SETTLE_DELAY = 5

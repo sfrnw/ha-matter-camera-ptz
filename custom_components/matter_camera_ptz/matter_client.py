@@ -199,7 +199,7 @@ def discover_cameras_from_nodes(nodes: list[dict[str, Any]]) -> list[DiscoveredC
 
 def _is_busy_error(err: Exception) -> bool:
     text = str(err).lower()
-    return "busy" in text or "0x9c" in text or "failure" in text
+    return "busy" in text or "0x9c" in text or "code 156" in text
 
 
 async def request(session: Any, url: str, command: str, args: dict[str, Any] | None = None, timeout: float = 15.0) -> Any:

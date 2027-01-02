@@ -79,7 +79,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         coordinators: dict[str, MatterCameraCoordinator] = hass.data.get(DOMAIN, {})
-        coordinators.pop(entry.entry_id, None)
+        if coordinator := coordinators.pop(entry.entry_id, None):
+            coordinator.cancel_settled_refresh()
         if not coordinators:
             for svc in ("move", "go_to", "get_position", "move_to_preset", "save_preset", "remove_preset"):
                 hass.services.async_remove(DOMAIN, svc)
